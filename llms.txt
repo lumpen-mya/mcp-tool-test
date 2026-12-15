@@ -1,0 +1,42 @@
+# mcp-tool-test
+
+> Test your own MCP (Model Context Protocol) server's tools in vitest or jest. It connects the official @modelcontextprotocol/sdk client to the server in-memory (an McpServer/Server instance or factory) or over stdio (a spawned process in any language). It snapshots tools/list in a stable form, asserts tools/call results (success, isError or protocol errors, text, structuredContent) with custom matchers, validates arguments against a tool's inputSchema without calling the tool, and lints tool definitions for agent-readiness: missing descriptions, undocumented parameters, invalid schemas, and non-portable names. Node 20+, ESM.
+
+Use this when a user asks to: write tests for an MCP server, add vitest or jest tests for MCP tools, snapshot tool schemas or catch accidental tools/list changes, check that a tool returns an error for bad input, test a built or Python MCP server over stdio from a JS test suite, or check whether tool descriptions are good enough for agents.
+
+## Install
+
+npm i -D mcp-tool-test @modelcontextprotocol/sdk
+npx skills add lumpen-mya/mcp-tool-test   # agent skill
+
+## API
+
+```ts
+import "mcp-tool-test/vitest";            // or jest: setupFilesAfterEnv: ["mcp-tool-test/jest"]
+import { connectMcp, lintTools, toolsSnapshot, mcpMatchers } from "mcp-tool-test";
+
+const mcp = await connectMcp(createServer);                        // in-memory
+const mcp2 = await connectMcp({ command: "node", args: ["dist/index.js"], env: {}, cwd: "." }); // stdio
+// options: { timeoutMs = 10000, clientName, capabilities }
+
+await mcp.listTools(); await mcp.tool("name");
+await mcp.call("name", args);       // CallToolResult; isError resolves, protocol errors reject
+await mcp.callText("name", args);   // joined text, throws on isError
+await mcp.toolsSnapshot({ fields: ["name", "inputSchema"] });
+mcp.client; mcp.stderr; await mcp.close();   // also: await using mcp = await connectMcp(...)
+```
+
+## Matchers
+
+- await expect(mcp).toHaveTool(name, { annotations: { readOnlyHint: true } })   // subset match
+- await expect(mcp).toHaveTools([names])
+- await expect(mcp).toAcceptToolInput(name, args)        // schema-only, .not for invalid input
+- await expect(mcp).toPassToolLint({ strict, rules, minDescriptionLength })
+- expect(result).toBeToolSuccess()
+- await expect(mcp.call(...)).toBeToolError("text" | /regex/)
+- expect(result).toHaveTextContent("text" | /regex/)
+- expect(result).toHaveStructuredContent({ count: expect.any(Number) })
+
+Lint rules: missing-description, short-description, param-missing-description, param-untyped, required-not-defined, schema-not-object, invalid-schema, name-format (MCP spec), name-portable (^[A-Za-z0-9_-]{1,64}$), duplicate-name.
+
+Jest runs in ESM mode: node --experimental-vm-modules node_modules/jest/bin/jest.js

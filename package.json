@@ -1,0 +1,74 @@
+{
+  "name": "mcp-tool-test",
+  "version": "0.1.0",
+  "description": "Test your own MCP server's tools in vitest or jest: connect in-memory or over stdio with the official SDK client, snapshot tools/list, assert call results and errors with custom matchers, and lint tool definitions for agent-readiness.",
+  "license": "MIT",
+  "author": "lumpen-mya",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lumpen-mya/mcp-tool-test.git"
+  },
+  "homepage": "https://github.com/lumpen-mya/mcp-tool-test#readme",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "testing",
+    "vitest",
+    "jest",
+    "matchers",
+    "snapshot",
+    "mcp-server",
+    "tools",
+    "claude-code",
+    "agent"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./vitest": {
+      "types": "./dist/vitest.d.ts",
+      "default": "./dist/vitest.js"
+    },
+    "./jest": {
+      "types": "./dist/jest.d.ts",
+      "default": "./dist/jest.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "llms.txt",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:jest": "npm run build && node --experimental-vm-modules node_modules/jest/bin/jest.js --config examples/jest/jest.config.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^20.19.0",
+    "jest": "^30.5.2",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.12",
+    "zod": "^4.1.0"
+  }
+}
